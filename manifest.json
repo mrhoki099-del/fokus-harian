@@ -1,7 +1,7 @@
 {
   "id": "/fokus-harian/",
-  "name": "Fokus Harian",
-  "short_name": "Fokus Harian",
+  "name": "Stop PMO",
+  "short_name": "Stop PMO",
   "description": "Aplikasi pencatat fokus dan kendali diri harian.",
   "start_url": "./index.html",
   "display": "standalone",
