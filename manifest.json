@@ -1,13 +1,16 @@
 {
+  "id": "/fokus-harian/",
   "name": "Fokus Harian",
   "short_name": "Fokus Harian",
+  "description": "Aplikasi pencatat fokus dan kendali diri harian.",
   "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://githubassets.com",
       "sizes": "512x512",
       "type": "image/png"
     }
