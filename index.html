@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fokus Harian</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+    body { background: #0b1120; color: #f8fafc; padding: 14px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+    .header { text-align: center; }
+    .header h1 { font-size: 1.3rem; color: #38bdf8; }
+    .why-box { background: rgba(56,189,248,0.1); border: 1px dashed #38bdf8; border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; color: #e0f2fe; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .why-edit { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer; }
+    .card { background: #1e293b; border-radius: 16px; padding: 16px; text-align: center; }
+    .streak-number { font-size: 3.6rem; font-weight: 800; color: #10b981; line-height: 1.1; margin: 4px 0; }
+    .live-timer { font-size: 0.88rem; font-weight: 700; color: #38bdf8; background: rgba(56,189,248,0.12); padding: 5px 12px; border-radius: 8px; display: inline-block; margin-bottom: 8px; }
+    .best-record { font-size: 0.78rem; color: #fbbf24; background: rgba(251,191,36,0.12); padding: 4px 10px; border-radius: 20px; display: inline-block; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
+    .stat-item { background: #0f172a; padding: 8px 10px; border-radius: 10px; }
+    .stat-label { font-size: 0.72rem; color: #94a3b8; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .mini-bar { height: 6px; background: #334155; border-radius: 99px; overflow: hidden; }
+    .mini-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.3s; }
+    .calendar-card { background: #1e293b; border-radius: 16px; padding: 14px; }
+    .calendar-title { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .cal-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+    .cal-day { aspect-ratio: 1; border-radius: 6px; background: #0f172a; font-size: 0.68rem; display: flex; align-items: center; justify-content: center; color: #475569; font-weight: 700; }
+    .cal-day.done { background: #10b981; color: #064e3b; }
+    .btn-group { display: flex; flex-direction: column; gap: 9px; }
+    button.main-btn { border: none; border-radius: 12px; padding: 13px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .btn-sos { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-success { background: #10b981; color: #064e3b; }
+    .btn-success:disabled { background: #334155; color: #64748b; }
+    .btn-reset { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); font-size: 0.82rem; padding: 10px; }
+    .history-card { background: #1e293b; border-radius: 16px; padding: 14px; }
+    .history-card h3 { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    .history-list { list-style: none; max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .history-item { background: #0f172a; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; }
+    .status-ok { color: #10b981; font-weight: 700; }
+    .status-fail { color: #f87171; font-weight: 700; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(11,17,32,0.92); z-index: 99; align-items: center; justify-content: center; padding: 18px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 18px; width: 100%; max-width: 350px; text-align: center; max-height: 90vh; overflow-y: auto; }
+    .modal-box h2 { color: #38bdf8; font-size: 1.1rem; margin-bottom: 8px; }
+    .modal-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; margin: 8px 0 12px 0; font-size: 0.88rem; }
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btns button { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+    .breath-circle { width: 75px; height: 75px; border-radius: 50%; border: 2px solid #38bdf8; margin: 8px auto; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; color: #38bdf8; }
+    .sos-actions { text-align: left; font-size: 0.82rem; color: #cbd5e1; margin: 10px 0; padding-left: 18px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header"><h1>Fokus & Kendali Diri</h1></div>
+    
+    <div class="why-box">
+      <span id="whyText">🎯 Alasan: Menjaga pikiran jernih & kendali diri penuh</span>
+      <button type="button" class="why-edit" onclick="openWhyModal()">Ubah</button>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.8rem;color:#94a3b8;text-transform:uppercase;">Progres Bertahan</div>
+      <div class="streak-number" id="streakCount">6</div>
+      
+      <div class="best-record">🏆 Rekor Terbaik: <span id="bestStreak">6</span> Hari</div>
+      
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-label"><span>🧠 Fokus & Jernih</span><span id="focusPct">0%</span></div>
+          <div class="mini-bar"><div class="mini-fill" id="focusBar"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label"><span>⚡ Kendali Diri</span><span id="controlPct">0%</span></div>
+          <div class="mini-bar"><div class="mini-fill" id="controlBar" style="background:#10b981;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar-card">
+      <div class="calendar-title">
+        <span>📅 Peta Tantangan 30 Hari</span>
+        <span id="calCount" style="color:#10b981;font-weight:700;">6/30</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="main-btn btn-sos" onclick="openSOS()">🚨 Darurat / Pengalihan (SOS + Doa)</button>
+      <button type="button" class="main-btn btn-success" id="btnCheckIn" onclick="openCheckInModal()">✅ Tandai Hari Ini Berhasil</button>
+      <button type="button" class="main-btn btn-reset" onclick="openResetModal()">⚠️ Ulangi dari Day 0 (Kambuh)</button>
+    </div>
+
+    <div class="history-card">
+      <h3>Riwayat & Catatan Pemicu</h3>
+      <ul class="history-list" id="historyList"></ul>
+    </div>
+  </div>
+
+  <!-- Modal Ubah Alasan -->
+  <div class="modal-overlay" id="whyModal">
+    <div class="modal-box">
+      <h2>🎯 Alasan Utama Komitmenmu</h2>
+      <input type="text" class="modal-input" id="whyInput" placeholder="Tulis alasan terkuatmu...">
+      <div class="modal-btns">
+        <button type="button" style="background:#334155;color:#cbd5e1;" onclick="closeModals()">Batal</button>
+        <button type="button" class="btn-success" onclick="saveWhy()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Check-In -->
+  <div class="modal-overlay" id="checkInModal">
+    <div class="modal-box">
+      <h2>✅ Catat Keberhasilan Hari Ini</h2>
+      <input type="text" class="modal-input" id="checkInNoteInput" placeholder="Catatan hari ini (opsional)">
+      <div class="modal-btns">
+        <button type="button" style="background:#334155;color:#cbd5e1;" onclick="closeModals()">Batal</button>
+        <button type="button" class="btn-success" onclick="confirmCheckIn()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reset -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-box" style="border-color:#f87171;">
+      <h2 style="color:#f87171;">⚠️ Ulangi dari Day 0?</h2>
+      <input type="text" class="modal-input" id="resetNoteInput" placeholder="Catat pemicunya (misal: begadang, stres)">
+      <div class="modal-btns">
+        <button type="button" style="background:#334155;color:#cbd5e1;" onclick="closeModals()">Batal</button>
+        <button type="button" style="background:#ef4444;color:#fff;" onclick="confirmReset()">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SOS -->
+  <div class="modal-overlay" id="sosModal">
+    <div class="modal-box" style="border-color:#f59e0b;">
+      <h2 style="color:#fbbf24;">🛑 Berlindung & Tahan 60 Detik</h2>
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:8px;text-align:center;">
+        <div style="font-size:1.2rem;color:#38bdf8;line-height:1.8;margin-bottom:5px;font-weight:700;" dir="rtl">
+          اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ سَمْعِي، وَمِنْ شَرِّ بَصَرِي، وَمِنْ شَرِّ لِسَانِي، وَمِنْ شَرِّ قَلْبِي، وَمِنْ شَرِّ مَنِيِّي
+        </div>
+        <div style="font-size:0.76rem;color:#fbbf24;font-style:italic;margin-bottom:4px;">
+          "Allahumma inni a'udzubika min syarri sam'i, wa min syarri bashari, wa min syarri lisani, wa min syarri qalbi, wa min syarri maniyyi."
+        </div>
+        <div style="font-size:0.74rem;color:#cbd5e1;line-height:1.4;">
+          Artinya: "Ya Allah, aku berlindung kepada-Mu dari keburukan pendengaranku, penglihatanku, lisanku, hatiku, dan keburukan syahwatku."
+        </div>
+      </div>
+      <p id="sosQuote" style="font-size:0.82rem;color:#a7f3d0;background:rgba(16,185,129,0.1);padding:8px;border-radius:8px;margin-bottom:6px;">"Dorongan ini hanya sementara."</p>
+      <div class="breath-circle" id="sosTimer">60</div>
+      <ul class="sos-actions">
+        <li>Segera letakkan HP & keluar dari kamar</li>
+        <li>Ambil wudhu atau cuci muka dengan air dingin</li>
+        <li>Lakukan 15x push-up atau jalan kaki sebentar</li>
+      </ul>
+      <button type="button" style="background:#38bdf8;color:#0f172a;width:100%;padding:11px;border:none;border-radius:10px;font-weight:700;" onclick="closeModals()">Alhamdulillah, Sudah Lebih Tenang</button>
+    </div>
+  </div>
+  <script>
+    var STORAGE_KEY = 'fokus_harian_v7';
+    var quotes = [
+      '"Allah Maha Melihat, bahkan saat pintu kamar terkunci rapat. Jaga kehormatan dirimu di hadapan-Nya."',
+      '"Dorongan ini hanya gelombang sementara. Biarkan lewat tanpa harus dituruti."',
+      '"Jangan tukar ketenangan hati dan pencapaianmu demi penyesalan sesaat."',
+      '"Meninggalkan maksiat karena Allah akan diganti dengan manisnya iman dan kejernihan pikiran."'
+    ];
+
+    var appData = {
+      streak: 6,
+      bestStreak: 6,
+      startTime: new Date('2026-12-07T00:00:00').getTime(),
+      lastCheckInDate: '12 Des 2026',
+      why: 'Menjaga pikiran jernih & kendali diri penuh',
+      history: [
+        { date: '7 Des 2026', text: 'Day 1 Berhasil', note: 'Hari pertama mulai komitmen', success: true },
+        { date: '8 Des 2026', text: 'Day 2 Berhasil', note: '', success: true },
+        { date: '9 Des 2026', text: 'Day 3 Berhasil', note: '', success: true },
+        { date: '10 Des 2026', text: 'Day 4 Berhasil', note: '', success: true },
+        { date: '11 Des 2026', text: 'Day 5 Berhasil', note: '', success: true },
+        { date: '12 Des 2026', text: 'Day 6 Berhasil', note: '', success: true }
+      ]
+    };
+
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var p = JSON.parse(saved);
+        appData.streak = p.streak !== undefined ? p.streak : 6;
+        appData.bestStreak = p.bestStreak !== undefined ? p.bestStreak : 6;
+        appData.startTime = p.startTime || new Date('2026-12-07T00:00:00').getTime();
+        appData.lastCheckInDate = p.lastCheckInDate !== undefined ? p.lastCheckInDate : '12 Des 2026';
+        appData.why = p.why || appData.why;
+        appData.history = p.history || appData.history;
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      }
+    } catch (e) {}
+
+    var sosInterval = null;
+
+    function getTodayStr() {
+      var d = new Date();
+      var m = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+    }
+
+    function updateTimer() {
+      var timerEl = document.getElementById('liveTimer');
+      if (!timerEl) return;
+      var sec = Math.floor(Math.max(0, Date.now() - (appData.startTime || Date.now())) / 1000);
+      var pad = function(n) { return n < 10 ? '0' + n : n; };
+      timerEl.textContent = '⏱️ ' + pad(Math.floor((sec % 86400) / 3600)) + 'j : ' + pad(Math.floor((sec % 3600) / 60)) + 'm';
+    }
+
+    function updateUI() {
+      document.getElementById('whyText').textContent = '🎯 Alasan: ' + appData.why;
+      document.getElementById('streakCount').textContent = appData.streak;
+      document.getElementById('bestStreak').textContent = appData.bestStreak;
+
+      var fPct = Math.min(100, Math.round((appData.streak / 30) * 100));
+      var cPct = Math.min(100, Math.round((appData.streak / 90) * 100));
+      document.getElementById('focusPct').textContent = fPct + '%';
+      document.getElementById('focusBar').style.width = fPct + '%';
+      document.getElementById('controlPct').textContent = cPct + '%';
+      document.getElementById('controlBar').style.width = cPct + '%';
+
+      var calDone = Math.min(30, appData.streak);
+      document.getElementById('calCount').textContent = calDone + '/30';
+      var grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+      for (var d = 1; d <= 30; d++) {
+        var box = document.createElement('div');
+        box.className = d <= calDone ? 'cal-day done' : 'cal-day';
+        box.textContent = d;
+        grid.appendChild(box);
+      }
+
+      var btn = document.getElementById('btnCheckIn');
+      btn.disabled = (appData.lastCheckInDate === getTodayStr());
+      btn.textContent = btn.disabled ? '✔️ Hari Ini Sudah Tercatat' : '✅ Tandai Hari Ini Berhasil';
+
+      var list = document.getElementById('historyList');
+      list.innerHTML = '';
+      if (!appData.history || appData.history.length === 0) {
+        list.innerHTML = '<li style="text-align:center;color:#64748b;font-size:0.8rem;">Belum ada catatan.</li>';
+        return;
+      }
+
+      for (var j = appData.history.length - 1; j >= 0; j--) {
+        var item = appData.history[j];
+        var li = document.createElement('li');
+        li.className = 'history-item';
+        var cls = item.success ? 'status-ok' : 'status-fail';
+        var note = item.note ? '<div style="font-size:0.74rem;color:#94a3b8;margin-top:3px;">Catatan: ' + item.note + '</div>' : '';
+        li.innerHTML = '<div style="display:flex;justify-content:space-between;"><span>' + item.date + '</span><span class="' + cls + '">' + item.text + '</span></div>' + note;
+        list.appendChild(li);
+      }
+    }
+
+    function closeModals() {
+      clearInterval(sosInterval);
+      document.getElementById('whyModal').classList.remove('active');
+      document.getElementById('checkInModal').classList.remove('active');
+      document.getElementById('resetModal').classList.remove('active');
+      document.getElementById('sosModal').classList.remove('active');
+    }
+
+    function openWhyModal() {
+      document.getElementById('whyInput').value = appData.why;
+      document.getElementById('whyModal').classList.add('active');
+    }
+
+    function saveWhy() {
+      var v = document.getElementById('whyInput').value.trim();
+      if (v) appData.why = v;
+      saveData();
+      updateUI();
+      closeModals();
+    }
+
+    function openCheckInModal() {
+      if (appData.lastCheckInDate !== getTodayStr()) {
+        document.getElementById('checkInNoteInput').value = '';
+        document.getElementById('checkInModal').classList.add('active');
+      }
+    }
+
+    function confirmCheckIn() {
+      var note = document.getElementById('checkInNoteInput').value.trim();
+      if (appData.streak === 0) appData.startTime = Date.now();
+      appData.streak += 1;
+      if (appData.streak > appData.bestStreak) appData.bestStreak = appData.streak;
+      appData.lastCheckInDate = getTodayStr();
+      appData.history.push({
+        date: getTodayStr(),
+        text: 'Day ' + appData.streak + ' Berhasil',
+        note: note,
+        success: true
+      });
+      saveData();
+      updateUI();
+      closeModals();
+    }
+
+    function openResetModal() {
+      document.getElementById('resetNoteInput').value = '';
+      document.getElementById('resetModal').classList.add('active');
+    }
+
+    function confirmReset() {
+      var note = document.getElementById('resetNoteInput').value.trim();
+      appData.history.push({
+        date: getTodayStr(),
+        text: 'Reset (Day ' + appData.streak + ')',
+        note: note,
+        success: false
+      });
+      appData.streak = 0;
+      appData.startTime = Date.now();
+      appData.lastCheckInDate = null;
+      saveData();
+      updateUI();
+      closeModals();
+    }
+
+    function openSOS() {
+      document.getElementById('sosQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('sosModal').classList.add('active');
+      var t = 60;
+      var el = document.getElementById('sosTimer');
+      el.textContent = t;
+      clearInterval(sosInterval);
+      sosInterval = setInterval(function() {
+        t -= 1;
+        el.textContent = t > 0 ? t : '✓';
+        if (t <= 0) clearInterval(sosInterval);
+      }, 1000);
+    }
+
+    updateUI();
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
