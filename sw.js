@@ -1,8 +1,17 @@
-const CACHE_NAME = 'fokus-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'stop-pmo-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
 });
 
 self.addEventListener('fetch', (e) => {
