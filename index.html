@@ -159,7 +159,7 @@
     </div>
   </div>
   <script>
-    var STORAGE_KEY = 'fokus_harian_v7';
+    var STORAGE_KEY = 'fokus_harian_v8';
     var quotes = [
       '"Allah Maha Melihat, bahkan saat pintu kamar terkunci rapat. Jaga kehormatan dirimu di hadapan-Nya."',
       '"Dorongan ini hanya gelombang sementara. Biarkan lewat tanpa harus dituruti."',
@@ -168,10 +168,10 @@
     ];
 
     var appData = {
-      streak: 6,
-      bestStreak: 6,
+      streak: 19,
+      bestStreak: 19,
       startTime: new Date('2026-12-07T00:00:00').getTime(),
-      lastCheckInDate: '12 Des 2026',
+      lastCheckInDate: '25 Des 2026',
       why: 'Menjaga pikiran jernih & kendali diri penuh',
       history: [
         { date: '7 Des 2026', text: 'Day 1 Berhasil', note: 'Hari pertama mulai komitmen', success: true },
@@ -179,18 +179,30 @@
         { date: '9 Des 2026', text: 'Day 3 Berhasil', note: '', success: true },
         { date: '10 Des 2026', text: 'Day 4 Berhasil', note: '', success: true },
         { date: '11 Des 2026', text: 'Day 5 Berhasil', note: '', success: true },
-        { date: '12 Des 2026', text: 'Day 6 Berhasil', note: '', success: true }
+        { date: '12 Des 2026', text: 'Day 6 Berhasil', note: '', success: true },
+        { date: '13 Des 2026', text: 'Day 7 Berhasil', note: 'Tuntas 1 minggu pertama', success: true },
+        { date: '14 Des 2026', text: 'Day 8 Berhasil', note: '', success: true },
+        { date: '15 Des 2026', text: 'Day 9 Berhasil', note: '', success: true },
+        { date: '16 Des 2026', text: 'Day 10 Berhasil', note: '', success: true },
+        { date: '17 Des 2026', text: 'Day 11 Berhasil', note: '', success: true },
+        { date: '18 Des 2026', text: 'Day 12 Berhasil', note: '', success: true },
+        { date: '19 Des 2026', text: 'Day 13 Berhasil', note: '', success: true },
+        { date: '20 Des 2026', text: 'Day 14 Berhasil', note: 'Tuntas 2 minggu', success: true },
+        { date: '21 Des 2026', text: 'Day 15 Berhasil', note: '', success: true },
+        { date: '22 Des 2026', text: 'Day 16 Berhasil', note: '', success: true },
+        { date: '23 Des 2026', text: 'Day 17 Berhasil', note: '', success: true },
+        { date: '24 Des 2026', text: 'Day 18 Berhasil', note: '', success: true },
+        { date: '25 Des 2026', text: 'Day 19 Berhasil', note: '', success: true }
       ]
     };
-
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         var p = JSON.parse(saved);
-        appData.streak = p.streak !== undefined ? p.streak : 6;
-        appData.bestStreak = p.bestStreak !== undefined ? p.bestStreak : 6;
+        appData.streak = p.streak !== undefined ? p.streak : 19;
+        appData.bestStreak = p.bestStreak !== undefined ? p.bestStreak : 19;
         appData.startTime = p.startTime || new Date('2026-12-07T00:00:00').getTime();
-        appData.lastCheckInDate = p.lastCheckInDate !== undefined ? p.lastCheckInDate : '12 Des 2026';
+        appData.lastCheckInDate = p.lastCheckInDate !== undefined ? p.lastCheckInDate : '25 Des 2026';
         appData.why = p.why || appData.why;
         appData.history = p.history || appData.history;
       } else {
